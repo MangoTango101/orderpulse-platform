@@ -73,3 +73,19 @@ Protect `main`, require pull requests, require CI checks, and squash merge.
 - The canary example requires ingress-nginx.
 
 - Correlation IDs flow from Java to Python through `X-Correlation-ID` and appear in application logs for cross-service searches.
+
+## Acceptance criteria
+
+1. Create an order: POST /api/orders with a valid customerId and amount > 0
+   returns 201 with id, status, riskScore, and createdAt.
+2. Retrieve an order: GET /api/orders/{id} returns the same order after a
+   service restart; an unknown id returns 404.
+3. View a risk decision: an amount scoring >= 0.70 returns status REVIEW,
+   and a matching document exists in MongoDB orderpulse.risk_events.
+
+## Request path
+
+Client -> NGINX gateway (:8088) -> Java order-service (:8080) -> Python
+risk-service (:8000) -> MongoDB; order-service then writes to PostgreSQL
+and returns the decision. X-Correlation-ID propagates across the Java-to-
+Python hop and appears in both services' logs.
