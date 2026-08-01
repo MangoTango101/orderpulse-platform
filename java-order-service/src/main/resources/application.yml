@@ -1,0 +1,29 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/orderpulse}
+    username: ${POSTGRES_USER:orderpulse}
+    password: ${POSTGRES_PASSWORD:orderpulse_dev}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+risk:
+  service:
+    url: ${RISK_SERVICE_URL:http://localhost:8000}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%level service=order-service correlationId=%X{correlationId:-none} logger=%logger{36} message=%msg%n"

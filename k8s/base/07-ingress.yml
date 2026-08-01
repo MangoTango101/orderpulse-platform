@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orderpulse
+  namespace: orderpulse
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: orderpulse.local
+      http:
+        paths:
+          - path: /api/orders
+            pathType: Prefix
+            backend:
+              service: {name: order-service, port: {number: 8080}}
+          - path: /api/risk
+            pathType: Prefix
+            backend:
+              service: {name: risk-service, port: {number: 8000}}

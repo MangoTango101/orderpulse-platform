@@ -1,0 +1,12 @@
+.env
+.idea/
+.vscode/
+.DS_Store
+**/target/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+coverage.xml
+htmlcov/
+tools/opentelemetry-javaagent.jar

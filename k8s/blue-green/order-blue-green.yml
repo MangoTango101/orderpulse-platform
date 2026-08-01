@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order-blue, namespace: orderpulse}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order-service, version: blue}}
+  template:
+    metadata: {labels: {app: order-service, version: blue}}
+    spec:
+      containers:
+        - {name: order-service, image: YOUR_DOCKERHUB_USER/orderpulse-order:v1, ports: [{containerPort: 8080}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order-green, namespace: orderpulse}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: order-service, version: green}}
+  template:
+    metadata: {labels: {app: order-service, version: green}}
+    spec:
+      containers:
+        - {name: order-service, image: YOUR_DOCKERHUB_USER/orderpulse-order:v2, ports: [{containerPort: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: order-service-progressive, namespace: orderpulse}
+spec:
+  selector: {app: order-service, version: blue}
+  ports: [{port: 8080, targetPort: 8080}]

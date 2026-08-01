@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orderpulse-config
+  namespace: orderpulse
+data:
+  POSTGRES_URL: jdbc:postgresql://postgres:5432/orderpulse
+  RISK_SERVICE_URL: http://risk-service:8000
