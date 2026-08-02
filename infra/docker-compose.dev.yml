@@ -1,0 +1,7 @@
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+  risk-service:
+    ports:
+      - "8000:8000"

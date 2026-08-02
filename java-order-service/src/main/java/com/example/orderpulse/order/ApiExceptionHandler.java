@@ -20,4 +20,10 @@ public class ApiExceptionHandler {
     public Map<String, String> invalid(MethodArgumentNotValidException ex) {
         return Map.of("error", "Invalid order request");
     }
+
+    @ExceptionHandler(OrderLimitExceededException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public Map<String, String> limitExceeded(OrderLimitExceededException ex) {
+        return Map.of("error", ex.getMessage());
+    }
 }
