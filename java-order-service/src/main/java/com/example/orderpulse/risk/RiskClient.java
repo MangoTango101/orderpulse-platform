@@ -3,23 +3,29 @@ package com.example.orderpulse.risk;
 import com.example.orderpulse.CorrelationIdFilter;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import java.math.BigDecimal;
+import java.net.http.HttpClient;
 
 @Component
 public class RiskClient {
     private final RestClient restClient;
 
     public RiskClient(RestClient.Builder builder, @Value("${risk.service.url}") String baseUrl) {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .build();
+
         this.restClient = builder
                 .baseUrl(baseUrl)
-                .requestInterceptor((request, body, execution) -> {
+                .requestFactory(new JdkClientHttpRequestFactory(httpClient))
+                .requestInitializer(request -> {
                     String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
                     if (correlationId != null) {
                         request.getHeaders().set(CorrelationIdFilter.HEADER, correlationId);
                     }
-                    return execution.execute(request, body);
                 })
                 .build();
     }
