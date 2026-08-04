@@ -10,3 +10,4 @@
 coverage.xml
 htmlcov/
 tools/opentelemetry-javaagent.jar
+*.egg-info/
