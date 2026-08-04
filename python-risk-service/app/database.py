@@ -1,6 +1,10 @@
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+
+MODEL_VERSION = "lab-v1"
 
 _MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
 _client = MongoClient(_MONGO_URL, serverSelectionTimeoutMS=500)
@@ -14,9 +18,10 @@ def record_event(customer_id: str, amount: float, score: float, level: str) -> N
             "amount": amount,
             "riskScore": score,
             "riskLevel": level,
-            "createdAt": datetime.now(timezone.utc),
+            "modelVersion": MODEL_VERSION,
+            "createdAt": datetime.now(UTC),
         })
-    except Exception:
+    except PyMongoError:
         # The lab API remains available when MongoDB is temporarily unavailable.
         # A production service should emit a metric and use a retry or queue.
         return
