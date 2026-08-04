@@ -7,6 +7,10 @@ from pydantic import BaseModel, Field
 from .database import record_event
 from .risk import calculate_risk, risk_level
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s level=%(levelname)s service=risk-service %(message)s",
+)
 logger = logging.getLogger("orderpulse.risk")
 app = FastAPI(title="OrderPulse Risk Service", version="0.1.0")
 
