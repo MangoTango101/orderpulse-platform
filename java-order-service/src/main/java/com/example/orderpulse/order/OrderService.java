@@ -28,7 +28,7 @@ public class OrderService {
         }
 
         var risk = riskClient.score(request.customerId(), request.amount());
-        String status = risk.riskScore() >= 0.70 ? "REVIEW" : "ACCEPTED";
+        String status = risk.riskScore() > 0.70 ? "REVIEW" : "ACCEPTED";
         var entity = new OrderEntity(UUID.randomUUID(), request.customerId(), request.amount(),
                 status, risk.riskScore(), Instant.now());
         var saved = repository.save(entity);
