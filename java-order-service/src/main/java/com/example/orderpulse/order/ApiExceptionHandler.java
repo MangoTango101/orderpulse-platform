@@ -9,21 +9,24 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final String ERROR_KEY = "error";
+
     @ExceptionHandler(OrderNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> notFound(OrderNotFoundException ex) {
-        return Map.of("error", ex.getMessage());
+        return Map.of(ERROR_KEY, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalid(MethodArgumentNotValidException ex) {
-        return Map.of("error", "Invalid order request");
+        return Map.of(ERROR_KEY, "Invalid order request");
     }
 
     @ExceptionHandler(OrderLimitExceededException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public Map<String, String> limitExceeded(OrderLimitExceededException ex) {
-        return Map.of("error", ex.getMessage());
+        return Map.of(ERROR_KEY, ex.getMessage());
     }
 }
