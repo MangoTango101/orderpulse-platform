@@ -73,4 +73,3 @@ Protect `main`, require pull requests, require CI checks, and squash merge.
 - The canary example requires ingress-nginx.
 
 - Correlation IDs flow from Java to Python through `X-Correlation-ID` and appear in application logs for cross-service searches.
-# protection test
