@@ -8,7 +8,7 @@ RUN apt-get update \
       python3 \
       python3-venv \
       python3-pip \
-      docker.io \
+      docker-cli \
       curl \
       ca-certificates \
  && KVER="$(curl -Ls https://dl.k8s.io/release/stable.txt)" \
