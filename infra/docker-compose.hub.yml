@@ -1,0 +1,5 @@
+services:
+  order-service:
+    image: mangotango101/orderpulse-order:v1.0.0
+  risk-service:
+    image: mangotango101/orderpulse-risk:v1.0.0
