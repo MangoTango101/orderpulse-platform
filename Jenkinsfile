@@ -46,10 +46,10 @@ pipeline {
       steps {
         withCredentials([file(credentialsId: 'kubeconfig-kind', variable: 'KUBECONFIG')]) {
           sh '''
-            kubectl -n orderpulse set image deployment/order-service order-service=$DOCKERHUB_USR/orderpulse-order:$IMAGE_TAG'
-            kubectl -n orderpulse set image deployment/risk-service risk-service=$DOCKERHUB_USR/orderpulse-risk:$IMAGE_TAG'
-            kubectl -n orderpulse rollout status deployment/order-service --timeout=180s
-            kubectl -n orderpulse rollout status deployment/risk-service --timeout=180s
+            kubectl -n orderpulse set image deployment/order-service order-service=$DOCKERHUB_USR/orderpulse-order:$IMAGE_TAG
+            kubectl -n orderpulse set image deployment/risk-service risk-service=$DOCKERHUB_USR/orderpulse-risk:$IMAGE_TAG
+            kubectl -n orderpulse rollout status deployment/order-service --timeout=420s
+            kubectl -n orderpulse rollout status deployment/risk-service --timeout=420s
             kubectl -n orderpulse get pods
           '''
         }
