@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: YOUR_DOCKERHUB_USER/orderpulse-order:local
+          image: mangotango101/orderpulse-order:v1.0.1
           envFrom:
             - configMapRef: {name: orderpulse-config}
             - secretRef: {name: orderpulse-secrets}
