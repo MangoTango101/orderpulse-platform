@@ -18,3 +18,19 @@ help either, and recreating the cluster resolved it.
 
 Takeaway: when the same artifact behaves differently in two runtimes, the
 fault is in the runtime, not the artifact.
+
+## Incident: Ingress silently missing after a batch apply
+After recreating the cluster, kubectl apply -f k8s/base/ reported success
+but no Ingress existed. Requests returned a bare nginx 404 - the controller
+was running, it just had no rule to match.
+
+Cause: the apply ran immediately after installing ingress-nginx, before its
+admission webhook was serving. The Ingress object was rejected while the
+other objects in the same batch succeeded, and the overall command did not
+fail. Re-applying 07-ingress.yml on its own created it.
+
+Two lessons. First, wait for the ingress controller pod to be Ready before
+applying manifests that include an Ingress. Second, a batch apply can
+partially fail without the command failing, so verify what actually exists
+rather than trusting the output - the missing line in
+`kubectl get pods,svc,ingress` was the tell.
