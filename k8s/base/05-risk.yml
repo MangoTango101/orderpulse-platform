@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: risk-service
-          image: YOUR_DOCKERHUB_USER/orderpulse-risk:local
+          image: mangotango101/orderpulse-risk:v1.0.0
           envFrom:
             - configMapRef: {name: orderpulse-config}
             - secretRef: {name: orderpulse-secrets}
