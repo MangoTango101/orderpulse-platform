@@ -74,3 +74,73 @@ Protect `main`, require pull requests, require CI checks, and squash merge.
 
 - Correlation IDs flow from Java to Python through `X-Correlation-ID` and appear in application logs for cross-service searches.
 # protection test
+
+## Observability
+
+Run the stack with the observability overlay to enable distributed tracing:
+
+```bash
+cd infra
+docker compose --env-file ../.env \
+  -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.observability.yml \
+  up --build -d
+```
+
+This attaches the OpenTelemetry Java agent to order-service and wraps
+risk-service in `opentelemetry-instrument`. Neither service's source code
+changes. Telemetry flows to an OTel Collector, which fans traces out to Tempo
+and metrics to Prometheus, both readable in Grafana at http://localhost:3000.
+
+The Java agent must be downloaded first; it is not in the repository:
+
+```bash
+curl -L -o tools/opentelemetry-javaagent.jar \
+  https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
+```
+
+A single trace spans both services, showing where a request spent its time:
+gateway, Java handling, the outbound call to Python, and the Mongo write.
+
+Useful Prometheus queries. Note the label is `exported_job`, not
+`service_name` - the collector's Prometheus exporter renames it:
+Correlation IDs propagate as `X-Correlation-ID` from the client through NGINX,
+Java, and Python, so one identifier ties together every log line for a request.
+
+**Not completed:** Splunk log search. `splunk/splunk` publishes no arm64
+manifest, so it cannot run on Apple Silicon. The Grafana dashboard panels and
+the Day 13 blue-green and canary exercises were also not completed. Tracing
+and metrics collection do work.
+
+## Rollback
+
+**Kubernetes** - a Deployment keeps its previous ReplicaSet, so a bad release
+can be reverted without rebuilding:
+
+```bash
+kubectl -n orderpulse rollout undo deployment/order-service
+kubectl -n orderpulse rollout status deployment/order-service
+```
+
+A rolling update will not terminate healthy old pods until replacements pass
+their readiness probe. A bad image tag therefore stalls the rollout rather
+than taking the service down; the old pods keep serving while the new pod sits
+in ImagePullBackOff.
+
+To pin a specific known-good build instead of stepping back one revision:
+
+```bash
+kubectl -n orderpulse set image deployment/order-service \
+  order-service=mangotango101/orderpulse-order:<tag>
+```
+
+This is why images are tagged with a semantic version and a commit SHA rather
+than `latest`. A mutable tag gives you nothing to roll back to.
+
+**Compose** - rebuild from the previous commit, or point
+`infra/docker-compose.hub.yml` at an earlier published tag and bring the stack
+up with `--no-build`.
+
+**Database changes are not covered by either.** Schema is managed by JPA
+`ddl-auto: update`, which is unsuitable for production. A real deployment needs
+versioned, reversible migrations (Flyway or Liquibase), and a rollback plan
+that accounts for data written under the new schema.
