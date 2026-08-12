@@ -12,3 +12,5 @@ htmlcov/
 tools/opentelemetry-javaagent.jar
 *.egg-info/
 .scannerwork/
+tools/opentelemetry-javaagent.jar
+mcp-server/.venv/
